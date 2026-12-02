@@ -1,0 +1,21 @@
+-- 03_category_performance.sql
+-- Top 15 English product categories by GMV, order count, average item price, and revenue share
+
+WITH c AS (
+  SELECT category_en,
+         SUM(price) AS revenue,
+         COUNT(DISTINCT order_id) AS orders,
+         AVG(price) AS avg_price
+  FROM workspace.olist.gold_order_items
+  WHERE order_status NOT IN ('canceled', 'unavailable')
+  GROUP BY category_en
+)
+SELECT category_en,
+       ROUND(revenue, 2) AS revenue,
+       orders,
+       ROUND(avg_price, 2) AS avg_price,
+       ROUND(100 * revenue / SUM(revenue) OVER (), 2) AS pct_of_total,
+       RANK() OVER (ORDER BY revenue DESC) AS rnk
+FROM c
+ORDER BY rnk
+LIMIT 15;
