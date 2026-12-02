@@ -1,0 +1,17 @@
+-- 06_customer_pareto.sql
+-- Customer spend concentration across 10 NTILE deciles and cumulative GMV share
+
+WITH ranked AS (
+  SELECT customer_unique_id, total_spend,
+         NTILE(10) OVER (ORDER BY total_spend DESC) AS decile
+  FROM workspace.olist.gold_customers
+)
+SELECT decile,
+       COUNT(*) AS customers,
+       ROUND(SUM(total_spend), 2) AS revenue,
+       ROUND(100 * SUM(total_spend) / SUM(SUM(total_spend)) OVER (), 2) AS pct_revenue,
+       ROUND(100 * SUM(SUM(total_spend)) OVER (ORDER BY decile)
+                 / SUM(SUM(total_spend)) OVER (), 2) AS cum_pct_revenue
+FROM ranked
+GROUP BY decile
+ORDER BY decile;
