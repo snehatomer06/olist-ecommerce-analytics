@@ -1,0 +1,20 @@
+-- 04_delivery_vs_reviews.sql
+-- Part 1: Review score and negative review rate (1-2 stars) for on-time vs. late deliveries
+SELECT CASE WHEN is_late = 1 THEN 'late' ELSE 'on_time' END AS delivery_status,
+       COUNT(*) AS orders,
+       ROUND(AVG(review_score), 2) AS avg_review,
+       ROUND(100 * AVG(CASE WHEN review_score <= 2 THEN 1 ELSE 0 END), 1) AS pct_negative
+FROM workspace.olist.v_valid_orders
+WHERE is_late IS NOT NULL AND review_score IS NOT NULL
+GROUP BY 1;
+
+-- Part 2: Late delivery rate and average transit days by customer state (states with >= 500 delivered orders)
+SELECT customer_state,
+       COUNT(*) AS delivered_orders,
+       ROUND(100 * AVG(is_late), 2) AS late_pct,
+       ROUND(AVG(delivery_days), 1) AS avg_delivery_days
+FROM workspace.olist.v_valid_orders
+WHERE is_late IS NOT NULL
+GROUP BY customer_state
+HAVING COUNT(*) >= 500
+ORDER BY late_pct DESC;
