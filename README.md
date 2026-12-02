@@ -12,7 +12,7 @@ Raw CSVs → Bronze (raw Delta) → Silver (cleaned, typed, deduplicated) → Go
 ## Progress
 - [x] Bronze ingestion and data quality audit
 - [x] Silver cleaning and gold modeling
-- [ ] KPI framework and SQL
+- [x] KPI framework and SQL
 - [ ] RFM segmentation and cohort retention (NumPy)
 - [ ] Statistical test and scenario model
 - [ ] Tableau dashboard
